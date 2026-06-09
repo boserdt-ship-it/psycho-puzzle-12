@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПсихоПазл: Буллинг среди педагогов</title>
+<style>
+:root{
+--primary:#4361ee;
+--secondary:#3a0ca3;
+--accent:#f72585;
+--light:#f8f9ff;
+--success:#22c55e;
+--warning:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Segoe UI,Arial,sans-serif;
+background:linear-gradient(135deg,var(--primary),var(--secondary));
+min-height:100vh;
+color:#222;
+}
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+.card{
+background:white;
+border-radius:20px;
+padding:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+h1{
+text-align:center;
+color:white;
+margin-bottom:15px;
+}
+.topbar{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+margin-bottom:15px;
+}
+.stat{
+background:white;
+padding:12px;
+border-radius:15px;
+text-align:center;
+font-weight:bold;
+}
+.progress-wrap{
+background:#ddd;
+height:16px;
+border-radius:20px;
+overflow:hidden;
+margin:15px 0;
+}
+.progress{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,var(--accent),#ff9f1c);
+transition:.4s;
+}
+.theory{
+background:#eef2ff;
+padding:15px;
+border-left:6px solid var(--primary);
+border-radius:12px;
+margin-bottom:15px;
+line-height:1.5;
+}
+.game-area{
+display:none;
+}
+.question-box{
+margin-bottom:20px;
+}
+.question-title{
+font-size:1.2rem;
+font-weight:700;
+margin-bottom:10px;
+}
+.hint-image{
+width:100%;
+max-height:260px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:15px;
+display:none;
+}
+.puzzle-container{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+min-height:80px;
+padding:15px;
+background:#f5f5ff;
+border-radius:15px;
+margin-bottom:15px;
+}
+.piece{
+padding:12px;
+background:var(--primary);
+color:white;
+border-radius:12px;
+cursor:pointer;
+transition:.3s;
+user-select:none;
+}
+.piece:hover{
+transform:scale(1.05);
+}
+.answer-zone{
+min-height:80px;
+padding:15px;
+border:3px dashed var(--accent);
+border-radius:15px;
+background:#fff7fc;
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+.btn{
+background:var(--accent);
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+}
+.btn:hover{
+transform:translateY(-2px);
+}
+.feedback{
+margin-top:15px;
+font-weight:bold;
+min-height:25px;
+}
+.finish{
+display:none;
+text-align:center;
+}
+.score{
+font-size:2rem;
+color:var(--primary);
+margin:15px 0;
+}
+.upload-box{
+margin-bottom:15px;
+padding:10px;
+background:#fafafa;
+border-radius:12px;
+}
+@media(max-width:768px){
+.topbar{grid-template-columns:repeat(2,1fr)}
+}
+.fade{
+animation:fade .4s ease;
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🧩 ПсихоПазл: Буллинг среди педагогов</h1>
+
+<div class="topbar">
+<div class="stat">⭐ Очки: <span id="score">0</span></div>
+<div class="stat">📚 Задание: <span id="taskNum">1</span>/8</div>
+<div class="stat">⏱ Время: <span id="timer">15:00</span></div>
+<div class="stat">🎯 Ходы: <span id="moves">0</span></div>
+</div>
+
+<div class="progress-wrap">
+<div class="progress" id="progress"></div>
+</div>
+
+<div class="card" id="startScreen">
+<div class="theory">
+<h3>Краткая теория без скучных лекций 🚀</h3>
+<p>
+Буллинг среди педагогов — это систематическое психологическое давление,
+унижение, игнорирование или распространение негативной информации.
+Для диагностики важно замечать признаки, собирать факты,
+анализировать климат коллектива и выстраивать культуру уважительного общения.
+</p>
+<br>
+<p><b>Твоя задача:</b> собрать правильные элементы пазла и сформировать эффективную систему выявления и профилактики буллинга.</p>
+</div>
+
+<div class="upload-box">
+<label><b>Загрузить изображение-подсказку:</b></label>
+<input type="file" id="imgUpload" accept="image/*">
+</div>
+
+<button class="btn" onclick="startGame()">Начать игру</button>
+</div>
+
+<div class="card game-area" id="gameArea">
+
+<img id="previewImage" class="hint-image">
+
+<div class="question-box">
+<div class="question-title" id="question"></div>
+</div>
+
+<h3>Перемешанные элементы</h3>
+<div class="puzzle-container" id="pieces"></div>
+
+<h3>Собранный ответ</h3>
+<div class="answer-zone" id="answerZone"></div>
+
+<br>
+<button class="btn" onclick="checkAnswer()">Проверить</button>
+
+<div class="feedback" id="feedback"></div>
+</div>
+
+<div class="card finish" id="finishScreen">
+<h2>🎉 Игра завершена!</h2>
+<div class="score" id="finalScore"></div>
+<p id="analysis"></p>
+<br>
+<button class="btn" onclick="location.reload()">Играть снова</button>
+</div>
+</div>
+
+<script>
+const tasks=[
+{
+q:"Собери алгоритм распознавания буллинга среди педагогов",
+correct:["Наблюдение","Фиксация фактов","Анализ ситуации","Поддержка"]
+},
+{
+q:"Выбери признаки буллинга",
+correct:["Игнорирование","Насмешки","Изоляция","Слухи"]
+},
+{
+q:"Собери этапы диагностики",
+correct:["Анкетирование","Интервью","Анализ данных","Выводы"]
+},
+{
+q:"Собери действия администрации",
+correct:["Выявление","Реагирование","Профилактика","Контроль"]
+},
+{
+q:"Собери принципы бесконфликтного общения",
+correct:["Уважение","Активное слушание","Эмпатия","Диалог"]
+},
+{
+q:"Собери меры профилактики",
+correct:["Тренинги","Медиация","Поддержка","Обратная связь"]
+},
+{
+q:"Собери инструменты выявления",
+correct:["Опрос","Наблюдение","Беседа","Мониторинг"]
+},
+{
+q:"Собери комплекс мероприятий",
+correct:["Диагностика","Информирование","Профилактика","Оценка эффективности"]
+}
+];
+
+let current=0;
+let score=0;
+let moves=0;
+let seconds=900;
+
+const scoreEl=document.getElementById("score");
+const taskEl=document.getElementById("taskNum");
+const movesEl=document.getElementById("moves");
+const progressEl=document.getElementById("progress");
+
+function shuffle(arr){
+return [...arr].sort(()=>Math.random()-0.5);
+}
+
+function sound(freq,duration){
+const ctx=new(window.AudioContext||window.webkitAudioContext)();
+const osc=ctx.createOscillator();
+const gain=ctx.createGain();
+osc.frequency.value=freq;
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+duration/1000);
+osc.stop(ctx.currentTime+duration/1000);
+}
+
+function startGame(){
+document.getElementById("startScreen").style.display="none";
+document.getElementById("gameArea").style.display="block";
+loadTask();
+}
+
+function loadTask(){
+document.getElementById("feedback").textContent="";
+document.getElementById("answerZone").innerHTML="";
+const task=tasks[current];
+document.getElementById("question").textContent=task.q;
+
+const pieces=document.getElementById("pieces");
+pieces.innerHTML="";
+
+shuffle(task.correct).forEach(item=>{
+const div=document.createElement("div");
+div.className="piece fade";
+div.textContent=item;
+div.onclick=()=>{
+document.getElementById("answerZone").appendChild(div);
+moves++;
+movesEl.textContent=moves;
+sound(400,80);
+};
+pieces.appendChild(div);
+});
+
+taskEl.textContent=current+1;
+progressEl.style.width=((current)/tasks.length)*100+"%";
+}
+
+function checkAnswer(){
+const selected=[...document.querySelectorAll("#answerZone .piece")]
+.map(x=>x.textContent);
+
+const correct=tasks[current].correct;
+
+if(JSON.stringify(selected)===JSON.stringify(correct)){
+score+=10;
+scoreEl.textContent=score;
+document.getElementById("feedback").innerHTML="✅ Отлично! Ответ верный.";
+sound(700,150);
+
+setTimeout(()=>{
+current++;
+if(current<tasks.length){
+loadTask();
+}else{
+finishGame();
+}
+},1000);
+
+}else{
+document.getElementById("feedback").innerHTML="❌ Попробуй ещё раз.";
+sound(150,200);
+}
+}
+
+function finishGame(){
+document.getElementById("gameArea").style.display="none";
+document.getElementById("finishScreen").style.display="block";
+progressEl.style.width="100%";
+
+document.getElementById("finalScore").textContent=`${score} из 80 баллов`;
+
+let text="";
+if(score>=70){
+text="Отличный результат! Ты уверенно распознаёшь признаки буллинга и понимаешь способы профилактики.";
+}else if(score>=50){
+text="Хороший результат. Рекомендуется дополнительно изучить методы диагностики и профилактики.";
+}else{
+text="Стоит ещё раз повторить признаки буллинга, методы выявления и навыки бесконфликтного общения.";
+}
+document.getElementById("analysis").textContent=text;
+
+localStorage.setItem("psychologyPuzzleScore",score);
+}
+
+setInterval(()=>{
+seconds--;
+if(seconds<=0){
+finishGame();
+return;
+}
+const m=Math.floor(seconds/60);
+const s=seconds%60;
+document.getElementById("timer").textContent=
+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+},1000);
+
+// Загрузка изображения-подсказки
+document.getElementById("imgUpload").addEventListener("change",function(e){
+const file=e.target.files[0];
+if(!file) return;
+
+const reader=new FileReader();
+reader.onload=function(ev){
+const img=document.getElementById("previewImage");
+img.src=ev.target.result;
+img.style.display="block";
+};
+reader.readAsDataURL(file);
+});
+
+// Восстановление прогресса
+const oldScore=localStorage.getItem("psychologyPuzzleScore");
+if(oldScore){
+console.log("Предыдущий результат:",oldScore);
+}
+</script>
+</body>
+</html>
